@@ -1,9 +1,9 @@
-import turbo from "@/assets/depaneh-turbo.webp.asset.json";
-import brakes from "@/assets/depaneh-brakes.webp.asset.json";
-import alternator from "@/assets/depaneh-alternator.webp.asset.json";
-import suspension from "@/assets/depaneh-suspension.webp.asset.json";
-import filter from "@/assets/depaneh-filter.webp.asset.json";
-import radiator from "@/assets/depaneh-radiator.webp.asset.json";
+import turbo from "@/assets/generated-turbo.webp.asset.json";
+import brakes from "@/assets/generated-brakes.webp.asset.json";
+import alternator from "@/assets/generated-alternator.webp.asset.json";
+import suspension from "@/assets/generated-suspension.webp.asset.json";
+import filter from "@/assets/generated-filter.webp.asset.json";
+import radiator from "@/assets/generated-radiator.webp.asset.json";
 export const categories = [
   "Engine Parts",
   "Braking System",

@@ -13,8 +13,8 @@ import {
 } from "./enhancements";
 import { Heading, Pick } from "./ui";
 import { MarketplaceImage } from "./media";
-import engine from "@/assets/depaneh-engine.webp.asset.json";
-import mechanic from "@/assets/depaneh-mechanic.webp.asset.json";
+import engine from "@/assets/generated-engine.webp.asset.json";
+import mechanic from "@/assets/generated-mechanic.webp.asset.json";
 const slides = [
   {
     tag: "WELCOME TO DEPANEH",
@@ -68,6 +68,8 @@ export function Onboarding() {
           <MarketplaceImage
             src={slide.image}
             alt="Automotive parts and mechanical expertise"
+            width={1024}
+            height={1024}
             fetchPriority="high"
           />
           <span className="onboarding-caption">
@@ -108,7 +110,9 @@ export function Onboarding() {
               </button>
             </div>
           </div>
-          <p className="muted text-xs mt-5">Interactive demonstration · no real transactions</p>
+          <p className="muted text-xs mt-5">
+            Interactive demonstration · AI-generated imagery · no real transactions
+          </p>
         </div>
       </DialogContent>
     </Dialog>

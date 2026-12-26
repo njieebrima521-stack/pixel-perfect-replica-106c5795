@@ -15,13 +15,13 @@ import suspensionTemporary from "@/assets/suspension-temporary.webp.asset.json";
 import filterTemporary from "@/assets/filter-temporary.webp.asset.json";
 import radiatorTemporary from "@/assets/radiator-temporary.webp.asset.json";
 
-import engineLight from "@/assets/depaneh-engine.webp.asset.json";
-import turboLight from "@/assets/depaneh-turbo.webp.asset.json";
-import brakesLight from "@/assets/depaneh-brakes.webp.asset.json";
-import alternatorLight from "@/assets/depaneh-alternator.webp.asset.json";
-import suspensionLight from "@/assets/depaneh-suspension.webp.asset.json";
-import filterLight from "@/assets/depaneh-filter.webp.asset.json";
-import radiatorLight from "@/assets/depaneh-radiator.webp.asset.json";
+import engineLight from "@/assets/generated-engine.webp.asset.json";
+import turboLight from "@/assets/generated-turbo.webp.asset.json";
+import brakesLight from "@/assets/generated-brakes.webp.asset.json";
+import alternatorLight from "@/assets/generated-alternator.webp.asset.json";
+import suspensionLight from "@/assets/generated-suspension.webp.asset.json";
+import filterLight from "@/assets/generated-filter.webp.asset.json";
+import radiatorLight from "@/assets/generated-radiator.webp.asset.json";
 
 const replacements: Record<string, string> = Object.fromEntries([
   [engine.url, engineLight.url],
@@ -53,6 +53,10 @@ const legacyPointers = import.meta.glob<{ default: { url: string } }>(
   "../../assets/*-light.webp.asset.json",
   { eager: true },
 );
+const previousPointers = import.meta.glob<{ default: { url: string } }>(
+  "../../assets/depaneh-*.webp.asset.json",
+  { eager: true },
+);
 for (const name of legacyLightSources) {
   const legacy = legacyPointers[`../../assets/${name}-light.webp.asset.json`]?.default.url;
   const current = [
@@ -65,6 +69,8 @@ for (const name of legacyLightSources) {
     radiatorLight,
   ][legacyLightSources.indexOf(name)];
   if (legacy && current) replacements[legacy] = current.url;
+  const previous = previousPointers[`../../assets/depaneh-${name}.webp.asset.json`]?.default.url;
+  if (previous && current) replacements[previous] = current.url;
 }
 export function isIllustrativeImage(source: string) {
   return source in replacements || illustrativeSources.has(source);

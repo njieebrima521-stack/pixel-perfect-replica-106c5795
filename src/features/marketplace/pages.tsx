@@ -33,7 +33,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import engineAsset from "@/assets/depaneh-engine.webp.asset.json";
+import engineAsset from "@/assets/generated-engine.webp.asset.json";
 import { useDemo } from "./store";
 import { MarketplaceImage, isIllustrativeImage } from "./media";
 import {
@@ -175,7 +175,7 @@ function FeaturedCard() {
           </button>
         </div>
       </div>
-      <MarketplaceImage src={slide.image} alt="" />
+      <MarketplaceImage src={slide.image} alt="" width={1024} height={1024} fetchPriority="high" />
     </div>
   );
 }

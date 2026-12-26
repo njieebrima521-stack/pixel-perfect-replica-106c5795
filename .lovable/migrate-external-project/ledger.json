@@ -39,9 +39,9 @@
     {
       "capability": "asset pointers",
       "source": "DEPANEH archive",
-      "outcome": "Pointers preserved; original object bytes missing and referenced URLs return 404",
-      "status": "blocked",
-      "next_action": "Owner supplies original images or accessible source project; question asked"
+      "outcome": "Eight owner-requested generated replacements load in onboarding and marketplace; legacy saved references preserved",
+      "status": "verified",
+      "next_action": ""
     },
     {
       "capability": "verification",
@@ -55,13 +55,14 @@
     "tests": "55 passed, 6 files",
     "lint": "0 errors, 12 Fast Refresh warnings",
     "production_build": "passed",
-    "browser": "Purchase/delivery cross-role tracking, registration/login, all delivery pages, profile persistence, onboarding, listings/moderation, bookings, offers, failures/reassignment, 1280/768/390px layouts"
+    "browser": "Purchase/delivery cross-role tracking, registration/login, all delivery pages, profile persistence, onboarding, listings/moderation, bookings, offers, failures/reassignment, 1280/768/390px layouts",
+    "image_replacements": "Four onboarding slides, all seven public products, product disclosure, legacy saved listing compatibility, and mobile product detail passed; 55 regression tests passed again"
   },
   "production_services": {
     "database": "Not present; owner explicitly requires frontend-only simulation",
     "auth": "Salted browser prototype verifier, no real verification",
     "payments": "Cash simulation only",
-    "storage": "localStorage photos; existing assets missing",
+    "storage": "localStorage user photos; eight generated app illustrations on Lovable assets",
     "gps_and_dispatch": "Not implemented by explicit owner scope"
   }
 }

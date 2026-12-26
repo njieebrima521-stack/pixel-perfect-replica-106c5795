@@ -33,7 +33,7 @@ Delivery personnel have nine workspace pages: Overview, Available Deliveries, My
 
 ## Remaining limitations
 
-- **Original product/onboarding image bytes are not in the archive.** Its pointer files reference other projects and currently return 404 here. The original project could not be accessed from this workspace. Links are preserved, and failed images show an honest unavailable state; restoration waits on the owner's original images or an accessible source. No replacements were invented.
+- Original product/onboarding image bytes were absent from the archive. At the owner’s request, eight AI-generated replacement illustrations now cover the engine, turbo, brake disc/pads, alternator, shocks, air filter, radiator and fictional mechanic welcome scene. They are not photographs of actual seller inventory or staff. Product details and onboarding disclose generated imagery; old saved product/order image references resolve to the replacements without resetting records.
 - Browser storage is per browser/origin. Clearing it removes demo records. Separate devices are not connected; this is not safe for concurrent real buyers/drivers. Acceptance checks are simulation rules, not a server transaction.
 - No real sign-in verification, SMS, payment/payout, GPS, maps, automatic dispatch, email or permanent photo service. Sample contacts and businesses are demonstration data. The existing GMD 250 checkout delivery charge is a sample value, not a real business tariff; earnings always use the stored delivery record fee.
 - Photo uploads are compressed and stored locally. Storage exhaustion shows a warning; recent changes may remain unsaved until photographs or drafts are removed. Part-request photo/voice attachments explicitly remain preview-only.
