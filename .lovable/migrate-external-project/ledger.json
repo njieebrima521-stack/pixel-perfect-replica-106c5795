@@ -1,0 +1,67 @@
+{
+  "source": "uploaded code archive",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "DEPANEH archive",
+      "outcome": "Existing source preserved and connected frontend workflows exercised",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "routes",
+      "source": "DEPANEH archive",
+      "outcome": "Existing source preserved and connected frontend workflows exercised",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "shared frontend records",
+      "source": "DEPANEH archive",
+      "outcome": "Existing source preserved and connected frontend workflows exercised",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "prototype phone accounts",
+      "source": "DEPANEH archive",
+      "outcome": "Existing source preserved and connected frontend workflows exercised",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "role ownership",
+      "source": "DEPANEH archive",
+      "outcome": "Existing source preserved and connected frontend workflows exercised",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "asset pointers",
+      "source": "DEPANEH archive",
+      "outcome": "Pointers preserved; original object bytes missing and referenced URLs return 404",
+      "status": "blocked",
+      "next_action": "Owner supplies original images or accessible source project; question asked"
+    },
+    {
+      "capability": "verification",
+      "source": "DEPANEH archive",
+      "outcome": "Existing source preserved and connected frontend workflows exercised",
+      "status": "verified",
+      "next_action": ""
+    }
+  ],
+  "verification": {
+    "tests": "55 passed, 6 files",
+    "lint": "0 errors, 12 Fast Refresh warnings",
+    "production_build": "passed",
+    "browser": "Purchase/delivery cross-role tracking, registration/login, all delivery pages, profile persistence, onboarding, listings/moderation, bookings, offers, failures/reassignment, 1280/768/390px layouts"
+  },
+  "production_services": {
+    "database": "Not present; owner explicitly requires frontend-only simulation",
+    "auth": "Salted browser prototype verifier, no real verification",
+    "payments": "Cash simulation only",
+    "storage": "localStorage photos; existing assets missing",
+    "gps_and_dispatch": "Not implemented by explicit owner scope"
+  }
+}

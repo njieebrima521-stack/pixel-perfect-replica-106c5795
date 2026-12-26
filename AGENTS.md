@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## DEPANEH architecture
+- Preserve imported TanStack file routes, styling and shared marketplace provider; extend shared operations rather than duplicate state.
+- This owner-requested phase is a browser-only simulation with localStorage, without external services or server authentication.
+- Delivery operations use shared order-linked records and a single transition graph so all five workspaces stay consistent.
