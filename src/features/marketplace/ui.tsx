@@ -195,7 +195,11 @@ export function ProductCard({ product: p }: { product: Product }) {
         <p className="product-compatibility">
           {p.make} {p.model} · {p.from}–{p.to}
         </p>
-        <p className="product-stock">{p.stock > 0 ? `${p.stock} in stock` : "Out of stock"}</p>
+        <p className="product-stock">
+          {p.stock > 0
+            ? `${p.stock} in stock${p.stock <= 3 ? " · Low stock" : ""}`
+            : "Out of stock"}
+        </p>
         <div>
           <span className="price">{money(p.price)}</span>
           <Rating seller={p.seller} />

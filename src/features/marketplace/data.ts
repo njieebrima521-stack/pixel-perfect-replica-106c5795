@@ -318,7 +318,25 @@ export type MechanicBooking = {
   declinedBy: string[];
   history: { status: string; date: string }[];
 };
-export const initialDealers: Dealer[] = sellers.map((s, i) => ({
+export const initialDealers: Dealer[] = [
+  ...sellers,
+  {
+    name: "Briggs Spare Parts (Sample)",
+    location: "Brikama, The Gambia",
+    initials: "BS",
+    verified: true,
+    rating: "",
+    listings: 0,
+  },
+  {
+    name: "Azimex Spare Parts (Sample)",
+    location: "Bakau, The Gambia",
+    initials: "AS",
+    verified: true,
+    rating: "",
+    listings: 0,
+  },
+].map((s, i) => ({
   ...s,
   id: `dealer-${i + 1}`,
   contact: "+220 000 0000 (sample)",

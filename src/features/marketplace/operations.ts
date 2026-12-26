@@ -99,7 +99,16 @@ function dealerUser(s: DemoState, id: string) {
 // Add relationship fields without replacing existing arrays or changing saved IDs.
 export function migrateState(raw: Partial<DemoState>): DemoState {
   const base = { ...initialState, ...raw };
-  const dealers = Array.isArray(raw.dealers) && raw.dealers.length ? raw.dealers : initialDealers;
+  const existingDealers =
+    Array.isArray(raw.dealers) && raw.dealers.length ? raw.dealers : initialDealers;
+  const dealers = [
+    ...existingDealers,
+    ...initialDealers.filter(
+      (d) =>
+        d.name.endsWith("(Sample)") &&
+        !existingDealers.some((old) => old.id === d.id || old.name === d.name),
+    ),
+  ];
   const products = (Array.isArray(raw.products) ? raw.products : initialState.products).map(
     (p) => ({
       ...p,

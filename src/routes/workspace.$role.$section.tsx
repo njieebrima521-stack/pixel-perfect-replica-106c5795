@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WorkspacePage } from "@/features/marketplace/workspace";
 export const Route = createFileRoute("/workspace/$role/$section")({
+  validateSearch: (s: Record<string, unknown>): { add?: string } =>
+    typeof s["add"] === "string" ? { add: s["add"] } : {},
   head: () => ({
     meta: [
       { title: "Workspace | DEPANEH" },

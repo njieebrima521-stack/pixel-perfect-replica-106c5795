@@ -1,3 +1,12 @@
+import {
+  filterParts,
+  chassisVehicle,
+  chassisError,
+  normalizeChassis,
+  vehicleMakes,
+  type PartsFilters,
+} from "./filtering";
+import mechanicAsset from "@/assets/generated-mechanic.webp.asset.json";
 import { AccountExtras } from "./welcome-auth";
 import { switchDemoRole, normalizePhone } from "./enhancements";
 import { useState, type FormEvent } from "react";
@@ -61,8 +70,8 @@ import {
   categoryIcons,
   Confirm,
 } from "./ui";
-function SearchBar() {
-  const [q, setQ] = useState("");
+function SearchBar({ filters = {} }: { filters?: PartsFilters }) {
+  const [q, setQ] = useState(filters.q ?? "");
   const [focused, setFocused] = useState(false);
   const nav = useNavigate();
   const { state } = useDemo();
@@ -71,7 +80,7 @@ function SearchBar() {
       className="searchbox relative"
       onSubmit={(e) => {
         e.preventDefault();
-        nav({ to: "/search", search: { q } });
+        nav({ to: "/search", search: { ...filters, q: q.trim() } });
         setFocused(false);
       }}
     >
@@ -186,6 +195,7 @@ export function HomePage() {
   const products = state.products.filter(
     (p) =>
       publicProduct(state, p) &&
+      p.stock > 0 &&
       (!state.vehicle || compatible(p, state.vehicle)) &&
       (category === "All" || p.category === category),
   );
@@ -218,12 +228,46 @@ export function HomePage() {
         <FeaturedCard />
       </section>
       <div className="sheet">
+        <section className="section" aria-labelledby="home-dealers">
+          <div className="section-head">
+            <h2 id="home-dealers">Verified Spare-Parts Dealers</h2>
+            <Link className="text-link" to="/sellers">
+              View All Dealers
+            </Link>
+          </div>
+          <p className="section-description">
+            Discover trusted spare-parts dealers working with DEPANEH across The Gambia.
+          </p>
+          <p className="sample-note">
+            Demonstration profiles only. Verification and ratings are simulated, not real-world
+            endorsements.
+          </p>
+          <SellerCards compact />
+        </section>
+        <section className="mechanic-highlight">
+          <MarketplaceImage
+            src={mechanicAsset.url}
+            alt="Illustration of a mechanic working on a vehicle"
+            width={1024}
+            height={1024}
+            loading="lazy"
+          />
+          <div>
+            <span className="eyebrow">MECHANICAL ASSISTANCE</span>
+            <h2>Need a Mechanic?</h2>
+            <p>Find mechanical assistance when your vehicle needs attention.</p>
+            <Link className="btn" to="/book-mechanic">
+              Book a Mechanic <ArrowRight size={17} />
+            </Link>
+            <p className="sample-note">Generated illustration, not actual DEPANEH staff.</p>
+          </div>
+        </section>
         <h2>Popular categories</h2>
         <Chips value={category} onChange={setCategory} />
         <div className="section-head">
-          <h2>{category === "All" ? "All parts" : category}</h2>
+          <h2>{category === "All" ? "Popular Spare Parts" : category}</h2>
           <Link to="/search" search={category === "All" ? {} : { category }} className="text-link">
-            See all
+            View All Parts
           </Link>
         </div>
         {products.length ? (
@@ -250,22 +294,6 @@ export function HomePage() {
             Request a part
           </Link>
         </div>
-        <div className="service-promo">
-          <div className="service-icon">
-            <Wrench size={30} />
-          </div>
-          <div>
-            <span className="eyebrow">LOCAL EXPERTISE, WHEN YOU NEED IT</span>
-            <h2>More than parts. A helping hand.</h2>
-            <p>From routine maintenance to unexpected breakdowns, find mechanical assistance.</p>
-          </div>
-          <Link className="btn" to="/book-mechanic">
-            Book a mechanic <ArrowRight size={17} />
-          </Link>
-        </div>
-        <Section title="Verified dealers" to="/sellers">
-          <SellerCards />
-        </Section>
       </div>
       <VehicleDialog open={vehicle} onClose={() => setVehicle(false)} />
     </>
@@ -320,33 +348,21 @@ export function SearchPage() {
   const search = useSearch({ from: "/search" });
   const nav = useNavigate({ from: "/search" });
   const [v, setV] = useState(false);
-  let items = state.products.filter((p) => publicProduct(state, p));
-  if (search.q)
-    items = items.filter((p) =>
-      `${p.name} ${p.part} ${p.oem} ${p.make} ${p.model}`
-        .toLowerCase()
-        .includes(search.q!.toLowerCase()),
-    );
-  if (search.category && search.category !== "All")
-    items = items.filter((p) => p.category === search.category);
-  if (search.fits === "yes" && state.vehicle)
-    items = items.filter((p) => compatible(p, state.vehicle!));
-  if (search.sellerType)
-    items = items.filter((p) => (p.sellerType ?? "Verified Dealer") === search.sellerType);
-  if (search.condition) items = items.filter((p) => p.condition === search.condition);
-  if (search.location)
-    items = items.filter((p) =>
-      `${p.region ?? ""} ${p.area ?? ""} ${p.location ?? state.dealers.find((d) => d.id === p.dealerId)?.location ?? ""}`
-        .toLowerCase()
-        .includes(search.location!.toLowerCase()),
-    );
-  if (search.min) items = items.filter((p) => p.price >= Number(search.min));
-  if (search.max) items = items.filter((p) => p.price <= Number(search.max));
-  if (search.available === "yes") items = items.filter((p) => p.stock > 0);
+  const items = filterParts(state, search);
   const savedView = search.saved === "yes";
-  if (savedView) items = items.filter((p) => state.saved?.includes(p.id));
-  if (search.sort === "Price: low to high") items.sort((a, b) => a.price - b.price);
-  if (search.sort === "Price: high to low") items.sort((a, b) => b.price - a.price);
+  const matchedVehicle = chassisVehicle(search.vin);
+  const vinError = chassisError(search.vin ?? "");
+  const update = (key: keyof PartsFilters, value: string) =>
+    nav({ to: ".", search: (prev) => ({ ...prev, [key]: value }) });
+  const clear = (key: keyof PartsFilters) =>
+    nav({
+      to: ".",
+      search: (prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      },
+    });
   return (
     <>
       <Heading
@@ -360,7 +376,7 @@ export function SearchPage() {
         description={`${items.length} ${items.length === 1 ? "part" : "parts"}${savedView ? " saved" : " listed"}`}
       />
       <div className="find-row">
-        <SearchBar />
+        <SearchBar key={search.q ?? ""} filters={search} />
         <button className="filter-btn" aria-label="Choose your vehicle" onClick={() => setV(true)}>
           <Car size={22} />
         </button>
@@ -436,22 +452,89 @@ export function SearchPage() {
             nav({ to: ".", search: (prev) => ({ ...prev, location: e.target.value }) })
           }
         />
-        <input
-          aria-label="Minimum price"
-          placeholder="Min GMD"
-          type="number"
-          min={0}
-          value={search.min ?? ""}
-          onChange={(e) => nav({ to: ".", search: (prev) => ({ ...prev, min: e.target.value }) })}
-        />
-        <input
-          aria-label="Maximum price"
-          placeholder="Max GMD"
-          type="number"
-          min={0}
-          value={search.max ?? ""}
-          onChange={(e) => nav({ to: ".", search: (prev) => ({ ...prev, max: e.target.value }) })}
-        />
+        <label className="field">
+          Vehicle VIN / Chassis Number
+          <input
+            aria-label="Vehicle VIN / Chassis Number"
+            placeholder="e.g. DEMO-HILUX-2020"
+            value={search.vin ?? ""}
+            aria-invalid={!!vinError}
+            aria-describedby="vin-guidance"
+            onChange={(e) => update("vin", normalizeChassis(e.target.value))}
+          />
+        </label>
+        <label className="field">
+          Vehicle make
+          <input
+            aria-label="Filter vehicle make"
+            list="filter-makes"
+            placeholder="Any make"
+            value={search.make ?? matchedVehicle?.make ?? ""}
+            onChange={(e) => update("make", e.target.value)}
+          />
+          <datalist id="filter-makes">
+            {vehicleMakes.map((make) => (
+              <option key={make} value={make} />
+            ))}
+          </datalist>
+        </label>
+        <label className="field">
+          Vehicle model
+          <input
+            aria-label="Filter vehicle model"
+            list="filter-models"
+            placeholder="Any model"
+            value={search.model ?? matchedVehicle?.model ?? ""}
+            onChange={(e) => update("model", e.target.value)}
+          />
+          <datalist id="filter-models">
+            {[
+              ...new Set(
+                state.products.flatMap((p) => [
+                  p.model,
+                  ...(p.compatibility ?? []).map((c) => c.model),
+                ]),
+              ),
+            ].map((model) => (
+              <option key={model} value={model} />
+            ))}
+          </datalist>
+        </label>
+        <label className="field">
+          Manufacturing year
+          <input
+            aria-label="Filter manufacturing year"
+            type="number"
+            min="1900"
+            max={new Date().getFullYear() + 1}
+            placeholder="Any year"
+            value={search.year ?? (matchedVehicle ? String(matchedVehicle.year) : "")}
+            onChange={(e) => update("year", e.target.value)}
+          />
+        </label>
+        <label className="field">
+          Engine type
+          <input
+            aria-label="Filter engine type"
+            list="filter-engines"
+            placeholder="Any engine"
+            value={search.engine ?? matchedVehicle?.engine ?? ""}
+            onChange={(e) => update("engine", e.target.value)}
+          />
+          <datalist id="filter-engines">
+            {[...new Set(state.products.map((p) => p.engine).filter(Boolean))].map((engine) => (
+              <option key={engine} value={engine} />
+            ))}
+          </datalist>
+        </label>
+        <p id="vin-guidance" className="filter-guidance" role="status">
+          {vinError ||
+            (matchedVehicle
+              ? `Sample chassis match: ${matchedVehicle.make} ${matchedVehicle.model}, ${matchedVehicle.year}, ${matchedVehicle.engine}.`
+              : search.vin
+                ? "No demonstration record found. Enter make, model and year manually; this is not an automatic VIN decoder."
+                : "Try sample chassis DEMO-HILUX-2020. Results use supplied compatibility data; confirm the fit with the seller.")}
+        </p>
         <label className="check-field">
           <input
             type="checkbox"
@@ -468,6 +551,27 @@ export function SearchPage() {
         <button className="text-link" onClick={() => nav({ to: ".", search: {} })}>
           Reset filters
         </button>
+      </div>
+      <div className="applied-filters" aria-label="Applied filters">
+        {Object.entries(search)
+          .filter(
+            ([key, value]) =>
+              value &&
+              key !== "sort" &&
+              key !== "saved" &&
+              !(key === "category" && value === "All") &&
+              !(key === "fits" && value !== "yes"),
+          )
+          .map(([key, value]) => (
+            <button
+              key={key}
+              className="chip"
+              aria-label={`Clear ${key} filter`}
+              onClick={() => clear(key as keyof PartsFilters)}
+            >
+              {key}: {value} ×
+            </button>
+          ))}
       </div>
       {items.length ? (
         <div className="product-grid">
@@ -1055,10 +1159,10 @@ export function OrdersPage() {
     </>
   );
 }
-function SellerCards() {
+function SellerCards({ compact = false }: { compact?: boolean }) {
   const { state } = useDemo();
   return (
-    <div className="seller-grid">
+    <div className={`seller-grid ${compact ? "home-dealer-grid" : ""}`}>
       {state.dealers
         .filter((d) => d.verified && d.status === "Approved")
         .map((s) => (
@@ -1070,12 +1174,15 @@ function SellerCards() {
               </h3>
               <p>{s.location}</p>
               <span className="seller-rating">
-                ★ {s.rating},{" "}
+                {s.rating && <>★ {s.rating} · </>}
                 {
                   state.products.filter((p) => p.seller === s.name && publicProduct(state, p))
                     .length
                 }{" "}
-                listings
+                active listings
+              </span>
+              <span className="text-link">
+                View Store <ArrowRight size={13} className="inline" />
               </span>
             </div>
           </Link>

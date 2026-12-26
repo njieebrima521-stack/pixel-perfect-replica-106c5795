@@ -163,7 +163,7 @@ describe("DEPANEH connected prototype rules", () => {
         approved.products.find((p) => p.id === "pending-filter")!,
       ),
     ).toBe(true);
-    expect(approved.dealers).toHaveLength(4);
+    expect(approved.dealers).toHaveLength(s.dealers.length + 1);
     expect(approved.users.some((u) => u.dealerId === approved.dealers.at(-1)?.id)).toBe(true);
   });
   it("prevents skipped order stages and cross-dealer status writes", () => {

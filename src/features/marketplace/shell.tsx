@@ -1,3 +1,4 @@
+import { workspaceNavigation } from "./navigation";
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import {
   ShoppingCart,
@@ -11,6 +12,9 @@ import {
   Menu,
   List,
   Plus,
+  Package,
+  Truck,
+  History,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
@@ -33,6 +37,43 @@ export function Shell({ children }: { children: ReactNode }) {
   const search = useLocation().search as { saved?: string };
   const savedView = path === "/search" && search.saved === "yes";
   const isHome = path === "/";
+  const workspaceRole = state.role.toLowerCase();
+  const workRole = state.role !== "Customer" && !!workspaceNavigation[workspaceRole];
+  const noShopping = state.role === "Delivery" || state.role === "Admin";
+  const workspaceSection = path.split("/")[3];
+  const bottomItems: {
+    label: string;
+    section?: string;
+    to?: string;
+    add?: boolean;
+    Icon: typeof Home;
+  }[] =
+    state.role === "Mechanic"
+      ? [
+          { label: "Home", section: "dashboard", Icon: Home },
+          { label: "Spare Parts", section: "requests", Icon: List },
+          { label: "Sell Part", to: "/sell-part", Icon: Plus },
+          { label: "Services", section: "bookings", Icon: Wrench },
+          { label: "Account", section: "profile", Icon: User },
+        ]
+      : state.role === "Dealer"
+        ? [
+            { label: "Home", section: "dashboard", Icon: Home },
+            { label: "Inventory", section: "inventory", Icon: Package },
+            { label: "Add Part", section: "inventory", add: true, Icon: Plus },
+            { label: "Orders", section: "orders", Icon: ShoppingCart },
+            { label: "Account", section: "profile", Icon: User },
+          ]
+        : state.role === "Delivery"
+          ? [
+              { label: "Home", section: "dashboard", Icon: Home },
+              { label: "Assigned Deliveries", section: "assigned", Icon: Truck },
+              { label: "Delivery History", section: "history", Icon: History },
+              { label: "Notifications", section: "notifications", Icon: Bell },
+              { label: "Account", section: "profile", Icon: User },
+            ]
+          : [];
+  const workspaceQuery = useLocation().search as { add?: string };
   const isProduct = path.startsWith("/product/");
   const titles: Record<string, string> = {
     "/search": savedView ? "Saved parts" : "Spare parts",
@@ -69,7 +110,7 @@ export function Shell({ children }: { children: ReactNode }) {
     >
       <header className="site-header">
         <div className="wrap appbar">
-          {isHome ? (
+          {isHome || workRole ? (
             <>
               <button className="round-btn" aria-label="Open menu" onClick={() => setMenu(true)}>
                 <Menu size={20} />
@@ -104,37 +145,46 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link to="/" className="brand" aria-label="DEPANEH home">
             <span className="brand-mark">D</span>DEPANEH
           </Link>
-          <nav className="desktop-nav">
-            <Link to="/search" activeProps={{ className: "active" }}>
-              Spare parts
-            </Link>
-            <Link to="/categories" activeProps={{ className: "active" }}>
-              Categories
-            </Link>
-            <Link to="/sellers" activeProps={{ className: "active" }}>
-              Dealers
-            </Link>
-            <Link to="/requests" activeProps={{ className: "active" }}>
-              Request a part
-            </Link>
-          </nav>
+          {!workRole && (
+            <nav className="desktop-nav">
+              <Link to="/search" activeProps={{ className: "active" }}>
+                Spare parts
+              </Link>
+              <Link to="/categories" activeProps={{ className: "active" }}>
+                Categories
+              </Link>
+              <Link to="/sellers" activeProps={{ className: "active" }}>
+                Dealers
+              </Link>
+              <Link to="/requests" activeProps={{ className: "active" }}>
+                Request a part
+              </Link>
+            </nav>
+          )}
           <div className="header-tools">
-            <Link
-              className="icon-btn"
-              to="/search"
-              search={{ saved: "yes" }}
-              aria-label="Saved parts"
-            >
-              <Heart size={20} />
-            </Link>
+            <button className="icon-btn" aria-label="Open menu" onClick={() => setMenu(true)}>
+              <Menu size={20} />
+            </button>
+            {!noShopping && (
+              <Link
+                className="icon-btn"
+                to="/search"
+                search={{ saved: "yes" }}
+                aria-label="Saved parts"
+              >
+                <Heart size={20} />
+              </Link>
+            )}
             <Link className="icon-btn" to="/notifications" aria-label="Notifications">
               <Bell size={20} />
               {unread > 0 && <span className="count">{unread}</span>}
             </Link>
-            <Link className="icon-btn" to="/cart" aria-label={`Cart, ${count} items`}>
-              <ShoppingCart size={20} />
-              {count > 0 && <span className="count">{count}</span>}
-            </Link>
+            {!noShopping && (
+              <Link className="icon-btn" to="/cart" aria-label={`Cart, ${count} items`}>
+                <ShoppingCart size={20} />
+                {count > 0 && <span className="count">{count}</span>}
+              </Link>
+            )}
             <button
               className="role-switch"
               aria-label="Switch demo role"
@@ -161,35 +211,57 @@ export function Shell({ children }: { children: ReactNode }) {
           <span>Demo version. Products, orders and contacts are sample data.</span>
         </div>
       </footer>
-      {!isProduct && (
+      {state.role !== "Admin" && (
         <nav className="mobile-nav" aria-label="Main">
-          {(
-            [
-              { label: "Home", to: "/", Icon: Home, on: isHome },
-              {
-                label: "Spare parts",
-                to: "/search",
-                Icon: List,
-                on: path === "/search" && !savedView,
-              },
-              { label: "Sell Part", to: "/sell-part", Icon: Plus, on: path === "/sell-part" },
-              { label: "Cart", to: "/cart", Icon: ShoppingCart, on: path === "/cart" },
-              { label: "Account", to: "/account", Icon: User, on: path === "/account" },
-            ] as const
-          ).map((item) => (
-            <Link
-              key={item.label}
-              to={item.to}
-              search={{}}
-              className={`${item.on ? "on" : ""} ${item.label === "Sell Part" ? "sell-action" : ""}`}
-              aria-label={item.label}
-              aria-current={item.on ? "page" : undefined}
-            >
-              <item.Icon />
-              {item.label === "Cart" && count > 0 && <span className="count">{count}</span>}
-              <span className="nav-label">{item.label}</span>
-            </Link>
-          ))}
+          {workRole
+            ? bottomItems.map((item) => {
+                const active = item.section
+                  ? path.startsWith(`/workspace/${workspaceRole}/`) &&
+                    workspaceSection === item.section &&
+                    (item.section !== "inventory" || !!workspaceQuery.add === !!item.add)
+                  : path === item.to;
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.section ? "/workspace/$role/$section" : "/sell-part"}
+                    params={{ role: workspaceRole, section: item.section ?? "dashboard" }}
+                    search={item.add ? { add: "yes" } : {}}
+                    className={active ? "on" : ""}
+                    aria-current={active ? "page" : undefined}
+                    aria-label={item.label}
+                  >
+                    <item.Icon />
+                    <span className="nav-label">{item.label}</span>
+                  </Link>
+                );
+              })
+            : (
+                [
+                  { label: "Home", to: "/", Icon: Home, on: isHome },
+                  {
+                    label: "Spare Parts",
+                    to: "/search",
+                    Icon: List,
+                    on: path === "/search" && !savedView,
+                  },
+                  { label: "Sell Part", to: "/sell-part", Icon: Plus, on: path === "/sell-part" },
+                  { label: "Cart", to: "/cart", Icon: ShoppingCart, on: path === "/cart" },
+                  { label: "Account", to: "/account", Icon: User, on: path === "/account" },
+                ] as const
+              ).map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  search={{}}
+                  className={`${item.on ? "on" : ""} ${item.label === "Sell Part" ? "sell-action" : ""}`}
+                  aria-label={item.label}
+                  aria-current={item.on ? "page" : undefined}
+                >
+                  <item.Icon />
+                  {item.label === "Cart" && count > 0 && <span className="count">{count}</span>}
+                  <span className="nav-label">{item.label}</span>
+                </Link>
+              ))}
         </nav>
       )}
       <Onboarding />
@@ -200,26 +272,61 @@ export function Shell({ children }: { children: ReactNode }) {
             <DialogDescription>Go to any part of DEPANEH.</DialogDescription>
           </DialogHeader>
           <nav className="menu-list">
-            {(
-              [
-                ["/requests", "Request a part"],
-                ["/categories", "Categories"],
-                ["/sellers", "Dealers"],
-                ["/orders", "My orders"],
-                ["/vehicles", "My vehicles"],
-                ["/my-listings", "My listings"],
-                ["/book-mechanic", "Book a mechanic"],
-                ["/bookings", "My bookings"],
-                ["/auth", "Sign in / Register"],
-              ] as const
-            ).map(([to, label]) => (
-              <Link key={to} to={to} onClick={() => setMenu(false)}>
-                {label}
+            {workRole &&
+              workspaceNavigation[workspaceRole]?.map((item) => (
+                <Link
+                  key={item.section}
+                  to="/workspace/$role/$section"
+                  params={{ role: workspaceRole, section: item.section }}
+                  className={path === `/workspace/${workspaceRole}/${item.section}` ? "active" : ""}
+                  aria-current={
+                    path === `/workspace/${workspaceRole}/${item.section}` ? "page" : undefined
+                  }
+                  onClick={() => setMenu(false)}
+                >
+                  <item.Icon size={16} />
+                  {item.label}
+                </Link>
+              ))}
+            {!noShopping &&
+              (
+                [
+                  ["/requests", "Request a part"],
+                  ["/categories", "Categories"],
+                  ["/sellers", "Dealers"],
+                  ["/orders", "My orders"],
+                  ["/vehicles", "My vehicles"],
+                  ["/my-listings", "My listings"],
+                  ["/book-mechanic", "Book a mechanic"],
+                  ["/bookings", "My bookings"],
+                  ["/auth", "Sign in / Register"],
+                ] as const
+              )
+                .filter(
+                  ([to]) =>
+                    !workRole ||
+                    ["/auth", "/categories", "/sellers", "/book-mechanic"].includes(to),
+                )
+                .map(([to, label]) => (
+                  <Link key={to} to={to} onClick={() => setMenu(false)}>
+                    {label}
+                  </Link>
+                ))}
+            {workRole && !noShopping && (
+              <Link to="/search" onClick={() => setMenu(false)}>
+                Find spare parts
               </Link>
-            ))}
-            <Link to="/search" search={{ saved: "yes" }} onClick={() => setMenu(false)}>
-              Saved parts
-            </Link>
+            )}
+            {!noShopping && (
+              <Link to="/search" search={{ saved: "yes" }} onClick={() => setMenu(false)}>
+                Saved parts
+              </Link>
+            )}
+            {noShopping && (
+              <Link to="/auth" onClick={() => setMenu(false)}>
+                Sign in / Register
+              </Link>
+            )}
             <button
               onClick={() => {
                 setMenu(false);

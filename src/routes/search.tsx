@@ -12,14 +12,25 @@ export const Route = createFileRoute("/search")({
     sellerType?: string;
     condition?: string;
     location?: string;
-    min?: string;
-    max?: string;
+    vin?: string;
+    make?: string;
+    model?: string;
+    year?: string;
+    engine?: string;
     available?: string;
   } => ({
     ...Object.fromEntries(
-      ["sellerType", "condition", "location", "min", "max", "available"].flatMap((key) =>
-        typeof s[key] === "string" ? [[key, s[key]]] : [],
-      ),
+      [
+        "sellerType",
+        "condition",
+        "location",
+        "vin",
+        "make",
+        "model",
+        "year",
+        "engine",
+        "available",
+      ].flatMap((key) => (typeof s[key] === "string" ? [[key, s[key]]] : [])),
     ),
     ...(typeof s["saved"] === "string" ? { saved: s["saved"] } : {}),
     ...(typeof s["q"] === "string" ? { q: s["q"] } : {}),

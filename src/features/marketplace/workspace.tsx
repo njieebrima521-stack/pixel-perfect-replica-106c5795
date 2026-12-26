@@ -1,9 +1,10 @@
+import { workspaceNavigation as navigation } from "./navigation";
 import { DeliveryWorkspace } from "./delivery-ui";
 import { moderateDealerListing } from "./listings";
 import { IndividualModeration, MyListingsPage, readPhotos } from "./listing-ui";
 import { BookingsPage } from "./booking-ui";
 import { useState, type ReactNode } from "react";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, useParams, useSearch, useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   Package,
@@ -46,56 +47,10 @@ import {
   advanceDelivery,
 } from "./operations";
 import { RequestsPage, VehiclesPage, NotificationsPage, SettingsPage, RequestList } from "./pages";
-const navigation: Record<string, { section: string; label: string; Icon: typeof Package }[]> = {
-  mechanic: [
-    { section: "dashboard", label: "Overview", Icon: LayoutDashboard },
-    { section: "requests", label: "Part requests", Icon: Wrench },
-    { section: "vehicles", label: "My vehicles", Icon: Car },
-    { section: "listings", label: "My listings", Icon: Package },
-    { section: "bookings", label: "Service requests", Icon: Wrench },
-    { section: "orders", label: "Orders & fulfilment", Icon: ShoppingBag },
-    { section: "notifications", label: "Notifications", Icon: Bell },
-    { section: "profile", label: "Profile & settings", Icon: Settings },
-  ],
-  dealer: [
-    { section: "dashboard", label: "Overview", Icon: LayoutDashboard },
-    { section: "inventory", label: "Inventory", Icon: Package },
-    { section: "requests", label: "Incoming requests", Icon: Wrench },
-    { section: "offers", label: "Submitted offers", Icon: ClipboardList },
-    { section: "orders", label: "Orders", Icon: ShoppingBag },
-    { section: "fulfilment", label: "Pickup & delivery", Icon: Truck },
-    { section: "store", label: "Store profile", Icon: ShieldCheck },
-    { section: "notifications", label: "Notifications", Icon: Bell },
-    { section: "profile", label: "Account settings", Icon: Settings },
-  ],
-  delivery: [
-    { section: "dashboard", label: "Overview", Icon: LayoutDashboard },
-    { section: "available", label: "Available deliveries", Icon: Truck },
-    { section: "assigned", label: "My deliveries", Icon: ClipboardList },
-    { section: "active", label: "Active deliveries", Icon: Truck },
-    { section: "earnings", label: "Earnings", Icon: ShoppingBag },
-    { section: "settings", label: "Settings", Icon: Settings },
-    { section: "history", label: "Delivery history", Icon: CheckCircle2 },
-    { section: "notifications", label: "Notifications", Icon: Bell },
-    { section: "profile", label: "My profile", Icon: Users },
-  ],
-  admin: [
-    { section: "dashboard", label: "Overview", Icon: LayoutDashboard },
-    { section: "dealers", label: "Dealer verification", Icon: ShieldCheck },
-    { section: "users", label: "User management", Icon: Users },
-    { section: "moderation", label: "Product moderation", Icon: Package },
-    { section: "inventory", label: "Inventory directory", Icon: ClipboardList },
-    { section: "requests", label: "Part request directory", Icon: Wrench },
-    { section: "orders", label: "Order management", Icon: ShoppingBag },
-    { section: "deliveries", label: "Delivery oversight", Icon: Truck },
-    { section: "activity", label: "Activity monitoring", Icon: LayoutDashboard },
-    { section: "notifications", label: "Notifications", Icon: Bell },
-    { section: "settings", label: "Platform settings", Icon: Settings },
-  ],
-};
 export function WorkspacePage() {
   const { role, section } = useParams({ from: "/workspace/$role/$section" });
   const { state, setState, ready } = useDemo();
+  const workspaceSearch = useSearch({ from: "/workspace/$role/$section" });
   if (!ready) return <div className="empty">Loading workspace…</div>;
   const label = role === "admin" ? "Admin" : role.charAt(0).toUpperCase() + role.slice(1);
   if (navigation[role] && state.role !== label)
@@ -119,27 +74,6 @@ export function WorkspacePage() {
     );
   return (
     <div className="workspace">
-      <aside className="side-nav">
-        <span className="side-label">
-          {role === "admin" ? "Administrator" : role.charAt(0).toUpperCase() + role.slice(1)}{" "}
-          workspace
-        </span>
-        {navigation[role]!.map(({ section: s, label, Icon }) => (
-          <Link
-            key={s}
-            to="/workspace/$role/$section"
-            params={{ role, section: s }}
-            className={section === s ? "active" : ""}
-          >
-            <Icon size={16} />
-            {label}
-          </Link>
-        ))}
-        <Link to="/">
-          <ShoppingBag size={16} />
-          Back to marketplace
-        </Link>
-      </aside>
       <div className="min-w-0">
         {role === "delivery" && (
           <div className="panel row mb-6">
@@ -224,7 +158,11 @@ export function WorkspacePage() {
           ) : section === "inventory" || section === "moderation" ? (
             <>
               {role === "admin" && section === "moderation" && <IndividualModeration />}
-              <Inventory admin={role === "admin"} moderation={section === "moderation"} />
+              <Inventory
+                key={`${section}-${workspaceSearch.add ?? ""}`}
+                admin={role === "admin"}
+                moderation={section === "moderation"}
+              />
             </>
           ) : section === "orders" || section === "fulfilment" ? (
             <OperationalOrders role={role} />
@@ -516,7 +454,9 @@ function Inventory({ admin, moderation }: { admin: boolean; moderation: boolean 
   const { state, setState } = useDemo();
   const [filter, setFilter] = useState("");
   const [editor, setEditor] = useState<Product | null>(null);
-  const [open, setOpen] = useState(false);
+  const inventorySearch = useSearch({ from: "/workspace/$role/$section" });
+  const inventoryNav = useNavigate({ from: "/workspace/$role/$section" });
+  const [open, setOpen] = useState(inventorySearch.add === "yes");
   const [rejectId, setRejectId] = useState("");
   const [rejectReason, setRejectReason] = useState("");
   const [action, setAction] = useState<{ title: string; fn: () => void } | null>(null);
@@ -658,7 +598,13 @@ function Inventory({ admin, moderation }: { admin: boolean; moderation: boolean 
           </tbody>
         </table>
       </div>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(value) => {
+          setOpen(value);
+          if (!value) inventoryNav({ search: {} });
+        }}
+      >
         <DialogContent className="dialog-content">
           <DialogHeader>
             <DialogTitle>{editor ? "Edit product" : "Add automotive product"}</DialogTitle>
@@ -667,7 +613,14 @@ function Inventory({ admin, moderation }: { admin: boolean; moderation: boolean 
               persist only in this browser.
             </DialogDescription>
           </DialogHeader>
-          <ProductEditor key={editor?.id ?? "new"} product={editor} onDone={() => setOpen(false)} />
+          <ProductEditor
+            key={editor?.id ?? "new"}
+            product={editor}
+            onDone={() => {
+              setOpen(false);
+              inventoryNav({ search: {} });
+            }}
+          />
         </DialogContent>
       </Dialog>
       <Dialog open={!!rejectId} onOpenChange={(v) => !v && setRejectId("")}>
